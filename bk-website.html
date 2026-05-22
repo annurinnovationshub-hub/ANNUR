@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Burger King — Have It Your Way</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --flame:#D62300; --gold:#F5A623; --cream:#FFF8EE;
+  --char:#120C06; --smoke:#1E1208; --mid:#2E1C0C;
+  --muted:#9B7A55; --dimmed:#6B5030;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Barlow',sans-serif;background:var(--char);color:var(--cream);overflow-x:hidden;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--char);}
+::-webkit-scrollbar-thumb{background:var(--flame);border-radius:3px;}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:16px 56px;background:rgba(18,12,6,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(214,35,0,.3);transition:padding .3s;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.9rem;color:var(--gold);letter-spacing:3px;text-decoration:none;}
+.logo span{color:var(--flame);}
+nav ul{list-style:none;display:flex;gap:28px;align-items:center;}
+nav a{color:var(--cream);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.9rem;letter-spacing:1.5px;text-transform:uppercase;transition:color .2s;position:relative;}
+nav a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--gold);transition:width .3s;}
+nav a:hover::after{width:100%;}
+nav a:hover{color:var(--gold);}
+.nav-order{background:var(--flame);color:#fff!important;padding:10px 22px;border-radius:3px;transition:background .2s!important;}
+.nav-order:hover{background:#FF2900!important;}
+.nav-order::after{display:none!important;}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.hamburger span{width:24px;height:2px;background:var(--cream);transition:.3s;}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:100px 56px 60px;gap:40px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 60% 40%,#3D1800 0%,var(--char) 60%);}
+.hero-noise{position:absolute;inset:0;opacity:.03;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none;}
+.hero-glow{position:absolute;right:5%;top:50%;transform:translateY(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(214,35,0,.18) 0%,rgba(245,166,35,.06) 50%,transparent 75%);border-radius:50%;animation:glowPulse 5s ease-in-out infinite;pointer-events:none;}
+@keyframes glowPulse{0%,100%{transform:translateY(-50%) scale(1);}50%{transform:translateY(-50%) scale(1.1);}}
+.hero-content{position:relative;z-index:2;}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(214,35,0,.15);border:1px solid rgba(214,35,0,.4);color:var(--flame);padding:7px 16px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;margin-bottom:28px;animation:fadeSlideUp .7s ease both;}
+.hero h1{font-family:'Bebas Neue',sans-serif;font-size:clamp(5.5rem,9vw,9.5rem);line-height:.88;color:var(--cream);animation:fadeSlideUp .7s .1s ease both;}
+.hero h1 .accent{color:var(--gold);display:block;}
+.hero h1 .outline{-webkit-text-stroke:2px var(--cream);color:transparent;}
+.hero-sub{margin-top:24px;font-size:1.05rem;color:var(--muted);line-height:1.75;max-width:400px;animation:fadeSlideUp .7s .2s ease both;}
+.hero-ctas{display:flex;gap:14px;margin-top:36px;animation:fadeSlideUp .7s .3s ease both;}
+.btn-fire{display:inline-flex;align-items:center;gap:8px;background:var(--flame);color:#fff;padding:15px 34px;border-radius:4px;border:none;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:1px;text-transform:uppercase;text-decoration:none;transition:background .2s,transform .2s,box-shadow .2s;}
+.btn-fire:hover{background:#FF2900;transform:translateY(-3px);box-shadow:0 12px 30px rgba(214,35,0,.4);}
+.btn-ghost{display:inline-flex;align-items:center;gap:8px;background:transparent;color:var(--cream);padding:15px 34px;border-radius:4px;border:2px solid rgba(255,255,255,.2);cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.05rem;letter-spacing:1px;text-transform:uppercase;text-decoration:none;transition:border-color .2s,color .2s;}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold);}
+.hero-stats{display:flex;gap:40px;margin-top:48px;animation:fadeSlideUp .7s .4s ease both;}
+.stat-item strong{display:block;font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:var(--gold);}
+.stat-item span{font-size:.8rem;color:var(--dimmed);letter-spacing:1px;text-transform:uppercase;}
+
+/* Hero product SVG */
+.hero-product{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;animation:heroFloat 1s .2s ease both;}
+@keyframes heroFloat{from{opacity:0;transform:scale(.85) translateY(30px);}to{opacity:1;transform:scale(1) translateY(0);}}
+.hero-product svg{width:min(520px,48vw);filter:drop-shadow(0 40px 80px rgba(214,35,0,.5));animation:gentleFloat 6s ease-in-out infinite;}
+@keyframes gentleFloat{0%,100%{transform:translateY(0);}50%{transform:translateY(-18px);}}
+@keyframes fadeSlideUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── MARQUEE ── */
+.marquee-wrap{background:var(--flame);padding:13px 0;overflow:hidden;border-top:1px solid rgba(255,255,255,.1);border-bottom:1px solid rgba(255,255,255,.1);}
+.marquee-track{display:flex;gap:0;animation:marquee 22s linear infinite;width:max-content;}
+.marquee-item{display:flex;align-items:center;gap:12px;padding:0 40px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:2px;text-transform:uppercase;color:#fff;white-space:nowrap;}
+.marquee-dot{width:6px;height:6px;background:rgba(255,255,255,.5);border-radius:50%;}
+@keyframes marquee{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* ── SECTION COMMON ── */
+.section-eyebrow{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.78rem;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.section-h{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,5.5vw,5rem);line-height:1;color:var(--cream);}
+
+/* ── PRODUCTS ── */
+.products{padding:110px 56px;background:var(--char);}
+.products-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:64px;flex-wrap:wrap;gap:20px;}
+.view-all{color:var(--gold);text-decoration:none;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;letter-spacing:2px;text-transform:uppercase;border-bottom:1px solid var(--gold);padding-bottom:3px;transition:opacity .2s;}
+.view-all:hover{opacity:.7;}
+
+/* Filter tabs */
+.filter-tabs{display:flex;gap:8px;margin-bottom:44px;flex-wrap:wrap;}
+.tab{background:transparent;border:1px solid rgba(255,255,255,.12);color:var(--muted);padding:9px 22px;border-radius:30px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;transition:.25s;}
+.tab.active,.tab:hover{background:var(--flame);border-color:var(--flame);color:#fff;}
+
+/* Product cards */
+.products-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+.p-card{background:var(--smoke);border-radius:12px;overflow:hidden;border:1px solid rgba(245,166,35,.08);transition:transform .35s,box-shadow .35s,border-color .35s;cursor:pointer;position:relative;}
+.p-card:hover{transform:translateY(-8px) scale(1.01);box-shadow:0 24px 60px rgba(214,35,0,.22);border-color:rgba(245,166,35,.3);}
+.p-card:nth-child(1){grid-column:span 2;}
+.p-card-img{background:linear-gradient(160deg,#2E1800,#180D00);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;}
+.p-card:nth-child(1) .p-card-img{height:280px;}
+.p-card-img{height:220px;}
+.p-card-img svg{transition:transform .4s;}
+.p-card:hover .p-card-img svg{transform:scale(1.07) translateY(-6px);}
+.p-label{position:absolute;top:14px;left:14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;padding:5px 12px;border-radius:2px;z-index:2;}
+.label-hot{background:var(--flame);color:#fff;}
+.label-new{background:var(--gold);color:var(--char);}
+.label-spicy{background:#8B1A1A;color:#FFB3B3;}
+.label-plant{background:#2D5A27;color:#A8E6A0;}
+.p-card-body{padding:22px;}
+.p-card-body h3{font-family:'Bebas Neue',sans-serif;font-size:1.65rem;color:var(--cream);margin-bottom:6px;}
+.p-card-body p{color:var(--muted);font-size:.88rem;line-height:1.6;margin-bottom:18px;}
+.p-card-footer{display:flex;align-items:center;justify-content:space-between;}
+.p-price{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1.4rem;color:var(--gold);}
+.p-add{width:40px;height:40px;border-radius:50%;background:var(--flame);border:none;color:#fff;font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s,transform .2s;line-height:1;}
+.p-add:hover{background:var(--gold);color:var(--char);transform:rotate(90deg) scale(1.1);}
+.p-rating{display:flex;align-items:center;gap:5px;margin-bottom:10px;}
+.p-rating .stars{color:var(--gold);font-size:.85rem;}
+.p-rating span{color:var(--dimmed);font-size:.8rem;}
+
+/* ── FLAME DEAL BANNER ── */
+.deal{margin:0 56px 80px;border-radius:16px;background:linear-gradient(125deg,#B81C00 0%,#D62300 40%,#8B1200 100%);padding:72px;display:flex;align-items:center;justify-content:space-between;gap:50px;flex-wrap:wrap;position:relative;overflow:hidden;}
+.deal::before{content:'KING';position:absolute;right:-40px;bottom:-50px;font-family:'Bebas Neue',sans-serif;font-size:22rem;color:rgba(0,0,0,.12);line-height:1;pointer-events:none;user-select:none;}
+.deal-particles{position:absolute;inset:0;pointer-events:none;}
+.particle{position:absolute;width:6px;height:6px;background:rgba(245,166,35,.4);border-radius:50%;animation:float var(--d,4s) var(--delay,0s) ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-30px) scale(1.3);}}
+.deal-text .section-eyebrow{color:rgba(255,255,255,.6);}
+.deal-text h2{font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,5.5vw,5.5rem);line-height:.95;color:#fff;margin-bottom:16px;}
+.deal-text h2 em{color:var(--gold);font-style:normal;}
+.deal-text p{color:rgba(255,255,255,.75);font-size:1rem;max-width:420px;line-height:1.7;}
+.deal-right{display:flex;flex-direction:column;align-items:flex-end;gap:20px;position:relative;z-index:2;}
+.deal-countdown{display:flex;gap:16px;margin-bottom:4px;}
+.countdown-unit{display:flex;flex-direction:column;align-items:center;background:rgba(0,0,0,.25);border-radius:8px;padding:14px 18px;min-width:70px;}
+.countdown-unit strong{font-family:'Bebas Neue',sans-serif;font-size:2.2rem;color:#fff;line-height:1;}
+.countdown-unit span{font-size:.65rem;color:rgba(255,255,255,.5);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.deal-cta{background:var(--gold);color:var(--char);padding:18px 44px;border-radius:4px;border:none;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.15rem;letter-spacing:1px;text-transform:uppercase;transition:transform .2s,box-shadow .2s;text-decoration:none;display:inline-block;}
+.deal-cta:hover{transform:scale(1.04);box-shadow:0 15px 40px rgba(0,0,0,.35);}
+
+/* ── APP SECTION ── */
+.app-section{padding:110px 56px;display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:center;background:var(--smoke);}
+.app-phone{background:var(--char);border-radius:36px;padding:28px;border:1px solid rgba(245,166,35,.15);box-shadow:0 40px 90px rgba(0,0,0,.6);position:relative;overflow:hidden;}
+.app-screen{background:linear-gradient(170deg,#1E1208,#3D1800);border-radius:20px;padding:28px;min-height:340px;display:flex;flex-direction:column;gap:16px;}
+.app-screen-header{display:flex;justify-content:space-between;align-items:center;}
+.app-screen-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;color:var(--cream);}
+.crown-pts{background:var(--gold);color:var(--char);padding:6px 14px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:1px;}
+.app-progress{background:rgba(255,255,255,.08);border-radius:20px;height:10px;margin-top:4px;overflow:hidden;}
+.app-progress-fill{height:100%;background:linear-gradient(90deg,var(--flame),var(--gold));border-radius:20px;width:65%;animation:fillBar 2s 1s ease both;}
+@keyframes fillBar{from{width:0;}to{width:65%;}}
+.app-items{display:flex;flex-direction:column;gap:10px;margin-top:8px;}
+.app-item{background:rgba(255,255,255,.05);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;border:1px solid rgba(255,255,255,.05);}
+.app-item-icon{font-size:1.5rem;}
+.app-item-info strong{display:block;color:var(--cream);font-size:.9rem;}
+.app-item-info span{color:var(--dimmed);font-size:.78rem;}
+.app-item-pts{margin-left:auto;color:var(--gold);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;}
+.app-text .section-eyebrow{margin-bottom:16px;}
+.app-text p{color:var(--muted);font-size:1rem;line-height:1.8;margin:20px 0 32px;}
+.app-perks{list-style:none;display:flex;flex-direction:column;gap:14px;margin-bottom:36px;}
+.app-perks li{display:flex;align-items:flex-start;gap:12px;color:var(--cream);font-size:.95rem;line-height:1.5;}
+.perk-icon{color:var(--gold);font-size:1rem;margin-top:2px;flex-shrink:0;}
+.store-row{display:flex;gap:12px;}
+.store-btn{background:var(--char);border:1px solid rgba(245,166,35,.25);color:var(--cream);padding:13px 22px;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.9rem;cursor:pointer;transition:.25s;text-decoration:none;display:flex;align-items:center;gap:8px;}
+.store-btn:hover{border-color:var(--gold);background:rgba(245,166,35,.07);}
+
+/* ── REVIEWS ── */
+.reviews{padding:110px 56px;background:var(--char);}
+.reviews-header{text-align:center;margin-bottom:64px;}
+.reviews-header p.section-eyebrow{display:block;margin:0 auto 12px;}
+.reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;max-width:1200px;margin:0 auto;}
+.r-card{background:var(--smoke);border-radius:12px;padding:32px;border:1px solid rgba(245,166,35,.08);transition:.3s;}
+.r-card:hover{border-color:rgba(245,166,35,.35);transform:translateY(-4px);}
+.r-stars{color:var(--gold);font-size:1rem;letter-spacing:3px;margin-bottom:18px;}
+.r-card p{color:#C4A882;font-size:.93rem;line-height:1.75;margin-bottom:22px;}
+.r-reviewer{display:flex;align-items:center;gap:14px;}
+.r-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--flame),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:1.2rem;color:#fff;flex-shrink:0;}
+.r-reviewer strong{display:block;color:var(--cream);font-size:.92rem;}
+.r-reviewer span{color:var(--dimmed);font-size:.8rem;}
+.r-verified{display:inline-flex;align-items:center;gap:4px;color:#5D9B3A;font-size:.75rem;margin-top:3px;}
+
+/* ── LOCATIONS ── */
+.locations{padding:100px 56px;background:var(--smoke);}
+.locations-inner{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start;}
+.location-cards{display:flex;flex-direction:column;gap:14px;}
+.loc-card{background:var(--char);border-radius:10px;padding:22px 24px;border:1px solid rgba(245,166,35,.1);display:flex;align-items:center;justify-content:space-between;gap:20px;cursor:pointer;transition:.25s;}
+.loc-card:hover{border-color:var(--gold);background:rgba(245,166,35,.04);}
+.loc-info strong{display:block;color:var(--cream);font-size:1rem;margin-bottom:4px;}
+.loc-info span{color:var(--muted);font-size:.85rem;}
+.loc-meta{text-align:right;}
+.loc-open{color:#5D9B3A;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;letter-spacing:1px;text-transform:uppercase;}
+.loc-time{color:var(--dimmed);font-size:.8rem;margin-top:3px;}
+.map-placeholder{background:var(--char);border-radius:12px;height:380px;border:1px solid rgba(245,166,35,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;overflow:hidden;}
+.map-placeholder::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(245,166,35,.025) 0,rgba(245,166,35,.025) 1px,transparent 1px,transparent 40px),repeating-linear-gradient(90deg,rgba(245,166,35,.025) 0,rgba(245,166,35,.025) 1px,transparent 1px,transparent 40px);}
+.map-pin{font-size:3rem;animation:pinBounce 2s ease-in-out infinite;}
+@keyframes pinBounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.map-placeholder p{color:var(--muted);font-size:.9rem;}
+.map-search{display:flex;gap:0;width:80%;max-width:340px;}
+.map-search input{flex:1;background:var(--smoke);border:1px solid rgba(255,255,255,.1);border-right:none;border-radius:4px 0 0 4px;padding:12px 16px;color:var(--cream);font-family:'Barlow',sans-serif;font-size:.9rem;outline:none;}
+.map-search input::placeholder{color:var(--dimmed);}
+.map-search button{background:var(--flame);border:none;color:#fff;padding:12px 18px;border-radius:0 4px 4px 0;cursor:pointer;font-size:1rem;transition:background .2s;}
+.map-search button:hover{background:#FF2900;}
+
+/* ── FOOTER ── */
+footer{background:#0A0704;padding:70px 56px 32px;border-top:2px solid rgba(214,35,0,.2);}
+.footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;padding-bottom:56px;border-bottom:1px solid rgba(255,255,255,.05);margin-bottom:32px;}
+.footer-brand .logo{font-size:1.6rem;}
+.footer-brand p{color:var(--dimmed);font-size:.88rem;line-height:1.75;margin-top:14px;max-width:240px;}
+.footer-social{display:flex;gap:10px;margin-top:22px;}
+.social-btn{width:36px;height:36px;border-radius:50%;background:var(--smoke);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:.95rem;cursor:pointer;transition:.2s;text-decoration:none;color:var(--cream);}
+.social-btn:hover{background:var(--flame);border-color:var(--flame);}
+footer h4{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.75rem;letter-spacing:3.5px;text-transform:uppercase;color:var(--gold);margin-bottom:22px;}
+footer ul{list-style:none;display:flex;flex-direction:column;gap:12px;}
+footer li a{color:var(--dimmed);text-decoration:none;font-size:.9rem;transition:color .2s;}
+footer li a:hover{color:var(--cream);}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.footer-bottom p{color:#3A2510;font-size:.83rem;}
+.footer-legal a{color:#3A2510;text-decoration:none;font-size:.83rem;transition:color .2s;}
+.footer-legal a:hover{color:var(--dimmed);}
+.footer-legal{display:flex;gap:20px;}
+
+/* ── CART DRAWER ── */
+.cart-btn{position:fixed;bottom:32px;right:32px;z-index:300;background:var(--flame);color:#fff;border:none;width:60px;height:60px;border-radius:50%;cursor:pointer;font-size:1.5rem;box-shadow:0 8px 24px rgba(214,35,0,.5);transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center;}
+.cart-btn:hover{transform:scale(1.1);box-shadow:0 12px 32px rgba(214,35,0,.6);}
+.cart-count{position:absolute;top:-4px;right:-4px;background:var(--gold);color:var(--char);width:22px;height:22px;border-radius:50%;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.75rem;display:flex;align-items:center;justify-content:center;}
+
+/* ── MOBILE ── */
+@media(max-width:1100px){.products-grid{grid-template-columns:repeat(2,1fr);}.p-card:nth-child(1){grid-column:span 2;}}
+@media(max-width:900px){
+  nav ul{display:none;} .hamburger{display:flex;}
+  .hero{grid-template-columns:1fr;padding:100px 28px 60px;}.hero-product{display:none;}
+  .products{padding:80px 28px;}.products-grid{grid-template-columns:1fr 1fr;}.p-card:nth-child(1){grid-column:span 2;}
+  .deal{margin:0 28px 60px;padding:44px 32px;}.deal::before{display:none;}
+  .app-section{grid-template-columns:1fr;padding:80px 28px;gap:40px;}
+  .reviews{padding:80px 28px;}.reviews-grid{grid-template-columns:1fr;}
+  .locations{padding:80px 28px;}.locations-inner{grid-template-columns:1fr;}
+  footer{padding:60px 28px 28px;}.footer-top{grid-template-columns:1fr 1fr;}
+}
+@media(max-width:560px){.products-grid{grid-template-columns:1fr;}.p-card:nth-child(1){grid-column:span 1;}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="logo">Burger <span>King</span></a>
+  <ul>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#deals">Deals</a></li>
+    <li><a href="#app">Rewards</a></li>
+    <li><a href="#locations">Locations</a></li>
+    <li><a href="bk-admin.html" style="color:var(--gold);">Admin</a></li>
+    <li><a href="#menu" class="nav-order">Order Now</a></li>
+  </ul>
+  <div class="hamburger" onclick="document.querySelector('nav ul').style.display='flex',document.querySelector('nav ul').style.flexDirection='column',document.querySelector('nav ul').style.position='absolute',document.querySelector('nav ul').style.top='64px',document.querySelector('nav ul').style.left='0',document.querySelector('nav ul').style.right='0',document.querySelector('nav ul').style.background='rgba(18,12,6,.98)',document.querySelector('nav ul').style.padding='20px 28px'">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-pill">🔥 Flame-Grilled Since 1954</div>
+    <h1>
+      Have It
+      <em class="accent">Your</em>
+      <span class="outline">Way</span>
+    </h1>
+    <p class="hero-sub">Real fire. Real flavor. Customized exactly the way you want it — because a great burger isn't one-size-fits-all.</p>
+    <div class="hero-ctas">
+      <a href="#menu" class="btn-fire">🍔 Order Now</a>
+      <a href="#app" class="btn-ghost">Get the App</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item"><strong>18K+</strong><span>Locations</span></div>
+      <div class="stat-item"><strong>5M+</strong><span>BK Members</span></div>
+      <div class="stat-item"><strong>70yr</strong><span>Of Flavor</span></div>
+    </div>
+  </div>
+  <!-- ANIMATED HERO PRODUCT: Whopper SVG -->
+  <div class="hero-product">
+    <svg viewBox="0 0 500 460" xmlns="http://www.w3.org/2000/svg">
+      <!-- Plate shadow -->
+      <ellipse cx="250" cy="430" rx="200" ry="18" fill="rgba(0,0,0,.35)"/>
+      <!-- Bottom bun -->
+      <ellipse cx="250" cy="390" rx="190" ry="30" fill="#C4701A"/>
+      <ellipse cx="250" cy="375" rx="185" ry="26" fill="#E8832A"/>
+      <!-- Ketchup drip -->
+      <path d="M150 330 Q145 355 148 375" stroke="#C41A1A" stroke-width="8" stroke-linecap="round" fill="none"/>
+      <path d="M310 328 Q318 352 314 372" stroke="#C41A1A" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- Beef patty -->
+      <ellipse cx="250" cy="340" rx="180" ry="32" fill="#2E1005"/>
+      <ellipse cx="250" cy="328" rx="175" ry="27" fill="#3D1508"/>
+      <ellipse cx="250" cy="320" rx="168" ry="22" fill="#4A1C0A"/>
+      <!-- Char marks -->
+      <path d="M110 320 Q145 309 180 320" stroke="#1A0804" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M210 313 Q248 302 285 313" stroke="#1A0804" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <path d="M305 321 Q342 310 375 321" stroke="#1A0804" stroke-width="7" stroke-linecap="round" fill="none"/>
+      <!-- Cheese -->
+      <path d="M70 285 L435 285 L445 308 L60 308Z" fill="#F5C430"/>
+      <path d="M70 285 L435 285 L432 295 L73 295Z" fill="#F7D050"/>
+      <!-- Tomato -->
+      <ellipse cx="250" cy="262" rx="175" ry="24" fill="#CC2A1A"/>
+      <ellipse cx="250" cy="253" rx="170" ry="20" fill="#E0341E"/>
+      <path d="M95 253 Q170 245 250 252 Q330 245 405 253" stroke="rgba(255,255,255,.15)" stroke-width="2" fill="none"/>
+      <!-- Onion rings (white) -->
+      <ellipse cx="250" cy="232" rx="155" ry="15" fill="rgba(240,230,210,.12)" stroke="rgba(240,230,210,.4)" stroke-width="2"/>
+      <ellipse cx="200" cy="228" rx="50" ry="10" fill="rgba(240,230,210,.15)" stroke="rgba(240,230,210,.35)" stroke-width="1.5"/>
+      <ellipse cx="300" cy="226" rx="45" ry="9" fill="rgba(240,230,210,.15)" stroke="rgba(240,230,210,.35)" stroke-width="1.5"/>
+      <!-- Lettuce -->
+      <path d="M55 210 Q130 178 250 195 Q370 178 445 210 Q380 238 250 228 Q120 238 55 210Z" fill="#4A8C2A"/>
+      <path d="M55 207 Q100 188 150 205 Q190 188 240 205 Q280 188 330 205 Q375 188 420 205 Q445 208 445 210" stroke="#3A6E20" stroke-width="3" fill="none"/>
+      <path d="M70 208 Q110 195 140 208" stroke="#5AAA30" stroke-width="2" fill="none" opacity=".5"/>
+      <path d="M280 205 Q320 192 360 205" stroke="#5AAA30" stroke-width="2" fill="none" opacity=".5"/>
+      <!-- Mayo squiggle -->
+      <path d="M130 188 Q170 178 210 188 Q240 178 270 188 Q300 178 340 188" stroke="rgba(255,255,240,.5)" stroke-width="4" stroke-linecap="round" fill="none"/>
+      <!-- Top bun -->
+      <ellipse cx="250" cy="150" rx="185" ry="85" fill="#C4701A"/>
+      <ellipse cx="250" cy="135" rx="180" ry="76" fill="#D97D28"/>
+      <ellipse cx="250" cy="118" rx="170" ry="66" fill="#E88C2E"/>
+      <ellipse cx="250" cy="104" rx="158" ry="54" fill="#F5A030"/>
+      <ellipse cx="250" cy="92" rx="143" ry="44" fill="#F5A623"/>
+      <!-- Sesame seeds -->
+      <ellipse cx="195" cy="73" rx="12" ry="6" fill="#D4891A" transform="rotate(-25 195 73)"/>
+      <ellipse cx="255" cy="62" rx="13" ry="6" fill="#D4891A" transform="rotate(8 255 62)"/>
+      <ellipse cx="315" cy="75" rx="11" ry="5.5" fill="#D4891A" transform="rotate(-12 315 75)"/>
+      <ellipse cx="172" cy="88" rx="10" ry="5" fill="#D4891A" transform="rotate(15 172 88)"/>
+      <ellipse cx="330" cy="90" rx="10" ry="5" fill="#D4891A" transform="rotate(-18 330 90)"/>
+      <ellipse cx="228" cy="77" rx="9" ry="4.5" fill="#D4891A" transform="rotate(5 228 77)"/>
+      <!-- Shine on bun -->
+      <ellipse cx="210" cy="80" rx="55" ry="18" fill="rgba(255,255,255,.1)" transform="rotate(-15 210 80)"/>
+    </svg>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">🔥 Flame Grilled <span class="marquee-dot"></span></div>
+    <div class="marquee-item">🍔 Whopper Since 1957 <span class="marquee-dot"></span></div>
+    <div class="marquee-item">👑 Have It Your Way <span class="marquee-dot"></span></div>
+    <div class="marquee-item">🚚 Free Delivery Over $25 <span class="marquee-dot"></span></div>
+    <div class="marquee-item">⭐ 5M+ Rewards Members <span class="marquee-dot"></span></div>
+    <div class="marquee-item">🌶️ New Spicy Menu <span class="marquee-dot"></span></div>
+    <div class="marquee-item">📱 Download The BK App <span class="marquee-dot"></span></div>
+    <div class="marquee-item">🔥 Flame Grilled <span class="marquee-dot"></span></div>
+    <div class="marquee-item">🍔 Whopper Since 1957 <span class="marquee-dot"></span></div>
+    <div class="marquee-item">👑 Have It Your Way <span class="marquee-dot"></span></div>
+    <div class="marquee-item">🚚 Free Delivery Over $25 <span class="marquee-dot"></span></div>
+    <div class="marquee-item">⭐ 5M+ Rewards Members <span class="marquee-dot"></span></div>
+    <div class="marquee-item">🌶️ New Spicy Menu <span class="marquee-dot"></span></div>
+    <div class="marquee-item">📱 Download The BK App <span class="marquee-dot"></span></div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products" id="menu">
+  <div class="products-header">
+    <div>
+      <p class="section-eyebrow">Our Menu</p>
+      <h2 class="section-h">Fan Favorites</h2>
+    </div>
+    <a href="#" class="view-all">View Full Menu →</a>
+  </div>
+  <div class="filter-tabs">
+    <button class="tab active" onclick="setTab(this)">All</button>
+    <button class="tab" onclick="setTab(this)">Burgers</button>
+    <button class="tab" onclick="setTab(this)">Chicken</button>
+    <button class="tab" onclick="setTab(this)">Sides</button>
+    <button class="tab" onclick="setTab(this)">Drinks</button>
+    <button class="tab" onclick="setTab(this)">Plant-Based</button>
+  </div>
+  <div class="products-grid">
+
+    <!-- CARD 1 — WHOPPER (large, spans 2 cols) -->
+    <div class="p-card" onclick="addToCart('Whopper®')">
+      <div class="p-card-img" style="height:280px;">
+        <span class="p-label label-hot">Best Seller</span>
+        <svg viewBox="0 0 380 260" width="340" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="190" cy="235" rx="160" ry="14" fill="rgba(0,0,0,.3)"/>
+          <ellipse cx="190" cy="218" rx="155" ry="24" fill="#C4701A"/>
+          <ellipse cx="190" cy="206" rx="150" ry="21" fill="#E8832A"/>
+          <path d="M55 175 Q130 148 190 162 Q250 148 325 175 Q265 198 190 188 Q115 198 55 175Z" fill="#4A8C2A"/>
+          <ellipse cx="190" cy="162" rx="148" ry="20" fill="#CC2A1A"/>
+          <ellipse cx="190" cy="153" rx="143" ry="17" fill="#E0341E"/>
+          <path d="M55 140 L325 140 L332 158 L48 158Z" fill="#F5C430"/>
+          <ellipse cx="190" cy="128" rx="150" ry="25" fill="#2E1005"/>
+          <ellipse cx="190" cy="118" rx="144" ry="20" fill="#4A1C0A"/>
+          <path d="M88 118 Q118 109 148 118" stroke="#1A0804" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M178 112 Q208 103 238 112" stroke="#1A0804" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M258 120 Q288 111 318 120" stroke="#1A0804" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <ellipse cx="190" cy="82" rx="150" ry="66" fill="#C4701A"/>
+          <ellipse cx="190" cy="68" rx="142" ry="57" fill="#E8832A"/>
+          <ellipse cx="190" cy="54" rx="130" ry="46" fill="#F5A623"/>
+          <ellipse cx="155" cy="36" rx="10" ry="5" fill="#D4891A" transform="rotate(-22 155 36)"/>
+          <ellipse cx="200" cy="28" rx="11" ry="5" fill="#D4891A" transform="rotate(8 200 28)"/>
+          <ellipse cx="244" cy="38" rx="10" ry="5" fill="#D4891A" transform="rotate(-10 244 38)"/>
+          <ellipse cx="175" cy="46" rx="8" ry="4" fill="#D4891A"/>
+          <ellipse cx="220" cy="42" rx="8" ry="4" fill="#D4891A" transform="rotate(15 220 42)"/>
+          <ellipse cx="162" cy="42" rx="44" ry="15" fill="rgba(255,255,255,.09)" transform="rotate(-12 162 42)"/>
+        </svg>
+      </div>
+      <div class="p-card-body">
+        <div class="p-rating"><span class="stars">★★★★★</span><span>4.9 (12k reviews)</span></div>
+        <h3>Whopper®</h3>
+        <p>Quarter-pound flame-grilled beef, fresh veggies, creamy mayo on a toasted sesame bun.</p>
+        <div class="p-card-footer"><span class="p-price">$6.49</span><button class="p-add">+</button></div>
+      </div>
+    </div>
+
+    <!-- CARD 2 — BACON KING -->
+    <div class="p-card" onclick="addToCart('Bacon King®')">
+      <div class="p-card-img">
+        <span class="p-label label-new">New</span>
+        <svg viewBox="0 0 300 220" width="240" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="150" cy="198" rx="125" ry="16" fill="rgba(0,0,0,.3)"/>
+          <ellipse cx="150" cy="183" rx="120" ry="18" fill="#C4701A"/>
+          <ellipse cx="150" cy="172" rx="116" ry="15" fill="#E8832A"/>
+          <!-- Double patty -->
+          <ellipse cx="150" cy="155" rx="118" ry="18" fill="#2E1005"/>
+          <ellipse cx="150" cy="146" rx="113" ry="15" fill="#4A1C0A"/>
+          <!-- Bacon strips -->
+          <path d="M42 133 Q75 126 108 133 Q130 126 152 133 Q174 126 196 133 Q218 126 250 133" stroke="#8B2500" stroke-width="7" stroke-linecap="round" fill="none"/>
+          <path d="M48 142 Q80 135 112 142 Q135 135 158 142 Q180 135 202 142 Q224 135 255 142" stroke="#6B1800" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <ellipse cx="150" cy="120" rx="115" ry="18" fill="#2E1005"/>
+          <ellipse cx="150" cy="111" rx="110" ry="14" fill="#4A1C0A"/>
+          <!-- Cheese x2 -->
+          <path d="M40 98 L262 98 L268 112 L34 112Z" fill="#F5C430"/>
+          <path d="M44 86 L258 86 L264 100 L38 100Z" fill="#F7D050"/>
+          <ellipse cx="150" cy="72" rx="118" ry="54" fill="#C4701A"/>
+          <ellipse cx="150" cy="58" rx="112" ry="46" fill="#E8832A"/>
+          <ellipse cx="150" cy="44" rx="100" ry="36" fill="#F5A623"/>
+          <ellipse cx="120" cy="30" rx="9" ry="4.5" fill="#D4891A" transform="rotate(-20 120 30)"/>
+          <ellipse cx="158" cy="22" rx="10" ry="4.5" fill="#D4891A" transform="rotate(5 158 22)"/>
+          <ellipse cx="196" cy="32" rx="8" ry="4" fill="#D4891A" transform="rotate(-14 196 32)"/>
+          <ellipse cx="126" cy="32" rx="38" ry="12" fill="rgba(255,255,255,.09)" transform="rotate(-12 126 32)"/>
+        </svg>
+      </div>
+      <div class="p-card-body">
+        <div class="p-rating"><span class="stars">★★★★★</span><span>4.8 (8k)</span></div>
+        <h3>Bacon King®</h3>
+        <p>Two flame-grilled patties, thick-cut smoked bacon, double American cheese.</p>
+        <div class="p-card-footer"><span class="p-price">$8.99</span><button class="p-add">+</button></div>
+      </div>
+    </div>
+
+    <!-- CARD 3 — SPICY CH'KING -->
+    <div class="p-card" onclick="addToCart('Spicy Ch\'King™')">
+      <div class="p-card-img">
+        <span class="p-label label-spicy">🌶️ Spicy</span>
+        <svg viewBox="0 0 300 220" width="240" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="150" cy="196" rx="118" ry="16" fill="rgba(0,0,0,.3)"/>
+          <ellipse cx="150" cy="180" rx="114" ry="19" fill="#C4701A"/>
+          <ellipse cx="150" cy="168" rx="110" ry="16" fill="#E8832A"/>
+          <!-- Chicken fillet (crispy) -->
+          <ellipse cx="150" cy="148" rx="116" ry="26" fill="#8B4A00"/>
+          <ellipse cx="150" cy="138" rx="112" ry="22" fill="#A85A00"/>
+          <!-- Crispy coating texture -->
+          <path d="M60 138 Q90 128 120 138 Q150 128 180 138 Q210 128 240 138" stroke="#6B3000" stroke-width="4" stroke-linecap="round" fill="none" opacity=".6"/>
+          <!-- Spicy sauce drip -->
+          <path d="M100 118 Q95 130 98 145" stroke="#CC1A00" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M195 116 Q202 128 198 143" stroke="#CC1A00" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <!-- Pickles -->
+          <ellipse cx="130" cy="112" rx="28" ry="10" fill="#5A8C2A" opacity=".9"/>
+          <ellipse cx="175" cy="108" rx="24" ry="9" fill="#5A8C2A" opacity=".9"/>
+          <!-- Top bun (potato roll - lighter) -->
+          <ellipse cx="150" cy="80" rx="116" ry="56" fill="#D4861E"/>
+          <ellipse cx="150" cy="65" rx="110" ry="48" fill="#E8971E"/>
+          <ellipse cx="150" cy="52" rx="98" ry="38" fill="#F5A830"/>
+          <!-- Spice flecks on bun -->
+          <circle cx="130" cy="42" r="2.5" fill="#CC3300" opacity=".7"/>
+          <circle cx="160" cy="36" r="2" fill="#CC3300" opacity=".7"/>
+          <circle cx="180" cy="45" r="3" fill="#CC3300" opacity=".6"/>
+          <circle cx="148" cy="50" r="2" fill="#CC3300" opacity=".8"/>
+          <circle cx="118" cy="52" r="2.5" fill="#CC3300" opacity=".6"/>
+          <ellipse cx="128" cy="45" rx="38" ry="13" fill="rgba(255,255,255,.08)" transform="rotate(-10 128 45)"/>
+        </svg>
+      </div>
+      <div class="p-card-body">
+        <div class="p-rating"><span class="stars">★★★★☆</span><span>4.7 (6k)</span></div>
+        <h3>Spicy Ch'King™</h3>
+        <p>Hand-breaded crispy chicken, fiery sauce, pickles on a buttery potato bun.</p>
+        <div class="p-card-footer"><span class="p-price">$7.29</span><button class="p-add">+</button></div>
+      </div>
+    </div>
+
+    <!-- CARD 4 — IMPOSSIBLE WHOPPER -->
+    <div class="p-card" onclick="addToCart('Impossible™ Whopper')">
+      <div class="p-card-img">
+        <span class="p-label label-plant">🌿 Plant</span>
+        <svg viewBox="0 0 300 220" width="240" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="150" cy="198" rx="122" ry="15" fill="rgba(0,0,0,.3)"/>
+          <ellipse cx="150" cy="184" rx="118" ry="20" fill="#C4701A"/>
+          <ellipse cx="150" cy="172" rx="114" ry="16" fill="#D67820"/>
+          <!-- Lettuce -->
+          <path d="M40 152 Q110 130 150 144 Q190 130 260 152 Q200 172 150 163 Q100 172 40 152Z" fill="#4A8C2A"/>
+          <!-- Tomato -->
+          <ellipse cx="150" cy="136" rx="112" ry="16" fill="#CC2A1A"/>
+          <!-- Impossible patty (slightly different color) -->
+          <ellipse cx="150" cy="118" rx="114" ry="20" fill="#3A2A1A"/>
+          <ellipse cx="150" cy="108" rx="108" ry="16" fill="#4E3825"/>
+          <path d="M72 108 Q105 100 138 108" stroke="#2A1A0A" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <path d="M165 103 Q198 95 228 103" stroke="#2A1A0A" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <!-- Green plant indicator stripe -->
+          <path d="M45 96 L255 96" stroke="#5A8C2A" stroke-width="3" stroke-dasharray="8,4" opacity=".5"/>
+          <!-- Top bun -->
+          <ellipse cx="150" cy="72" rx="116" ry="56" fill="#C4701A"/>
+          <ellipse cx="150" cy="58" rx="110" ry="47" fill="#D67820"/>
+          <ellipse cx="150" cy="44" rx="98" ry="37" fill="#E8881E"/>
+          <!-- Green seeds -->
+          <ellipse cx="118" cy="30" rx="9" ry="4.5" fill="#5A8C2A" transform="rotate(-20 118 30)"/>
+          <ellipse cx="155" cy="23" rx="10" ry="4.5" fill="#5A8C2A" transform="rotate(5 155 23)"/>
+          <ellipse cx="190" cy="32" rx="8" ry="4" fill="#5A8C2A" transform="rotate(-14 190 32)"/>
+          <ellipse cx="125" cy="33" rx="36" ry="12" fill="rgba(255,255,255,.09)" transform="rotate(-10 125 33)"/>
+        </svg>
+      </div>
+      <div class="p-card-body">
+        <div class="p-rating"><span class="stars">★★★★☆</span><span>4.6 (4k)</span></div>
+        <h3>Impossible™ Whopper</h3>
+        <p>100% plant-based patty, flame-grilled flavor, all the classic Whopper toppings.</p>
+        <div class="p-card-footer"><span class="p-price">$7.99</span><button class="p-add">+</button></div>
+      </div>
+    </div>
+
+    <!-- CARD 5 — CHICKEN FRIES -->
+    <div class="p-card" onclick="addToCart('Chicken Fries')">
+      <div class="p-card-img">
+        <svg viewBox="0 0 300 220" width="240" xmlns="http://www.w3.org/2000/svg">
+          <!-- BK Fry box -->
+          <rect x="90" y="90" width="120" height="100" rx="6" fill="#D62300"/>
+          <path d="M90 90 L105 60 L195 60 L210 90Z" fill="#B81A00"/>
+          <text x="150" y="88" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="11" fill="rgba(255,255,255,.9)">BK</text>
+          <rect x="90" y="90" width="120" height="5" fill="rgba(0,0,0,.2)"/>
+          <!-- Chicken fries sticking out -->
+          <rect x="115" y="48" width="16" height="55" rx="7" fill="#C87820"/>
+          <rect x="115" y="48" width="16" height="55" rx="7" fill="none" stroke="#A86010" stroke-width="2"/>
+          <rect x="138" y="38" width="16" height="58" rx="7" fill="#D4881A"/>
+          <rect x="138" y="38" width="16" height="58" rx="7" fill="none" stroke="#A86010" stroke-width="2"/>
+          <rect x="160" y="44" width="16" height="54" rx="7" fill="#C87820"/>
+          <rect x="160" y="44" width="16" height="54" rx="7" fill="none" stroke="#A86010" stroke-width="2"/>
+          <!-- Breading texture -->
+          <circle cx="121" cy="58" r="2" fill="#A86010" opacity=".6"/>
+          <circle cx="144" cy="50" r="2" fill="#A86010" opacity=".6"/>
+          <circle cx="166" cy="55" r="2" fill="#A86010" opacity=".6"/>
+          <!-- Dipping sauce cup -->
+          <ellipse cx="215" cy="170" rx="28" ry="12" fill="#F5C430"/>
+          <rect x="187" y="158" width="56" height="30" rx="0 0 8 8" fill="#F5A623"/>
+          <ellipse cx="215" cy="158" rx="28" ry="10" fill="#F7D050"/>
+          <text x="215" y="178" text-anchor="middle" font-family="sans-serif" font-size="8" fill="#8B4A00" font-weight="bold">BBQ</text>
+        </svg>
+      </div>
+      <div class="p-card-body">
+        <div class="p-rating"><span class="stars">★★★★★</span><span>4.8 (9k)</span></div>
+        <h3>Chicken Fries</h3>
+        <p>Crispy chicken strips in the shape of fries — dip in your favorite BK sauce.</p>
+        <div class="p-card-footer"><span class="p-price">$4.99</span><button class="p-add">+</button></div>
+      </div>
+    </div>
+
+    <!-- CARD 6 — ONION RINGS -->
+    <div class="p-card" onclick="addToCart('Onion Rings')">
+      <div class="p-card-img">
+        <svg viewBox="0 0 300 220" width="240" xmlns="http://www.w3.org/2000/svg">
+          <!-- Shadow -->
+          <ellipse cx="150" cy="195" rx="120" ry="12" fill="rgba(0,0,0,.3)"/>
+          <!-- Onion rings stacked -->
+          <!-- Ring 5 (bottom) -->
+          <ellipse cx="150" cy="178" rx="110" ry="18" fill="#8B5A00"/>
+          <ellipse cx="150" cy="172" rx="104" ry="15" fill="#C87820"/>
+          <ellipse cx="150" cy="172" rx="76" ry="10" fill="#8B5A00"/>
+          <ellipse cx="150" cy="168" rx="68" ry="8" fill="#3D1800" opacity=".7"/>
+          <!-- Ring 4 -->
+          <ellipse cx="150" cy="150" rx="96" ry="17" fill="#7A4E00"/>
+          <ellipse cx="150" cy="144" rx="90" ry="14" fill="#BE7018"/>
+          <ellipse cx="150" cy="144" rx="62" ry="9" fill="#7A4E00"/>
+          <ellipse cx="150" cy="140" rx="54" ry="7" fill="#3D1800" opacity=".7"/>
+          <!-- Ring 3 -->
+          <ellipse cx="155" cy="124" rx="88" ry="16" fill="#8B5A00"/>
+          <ellipse cx="155" cy="118" rx="82" ry="13" fill="#C87820"/>
+          <ellipse cx="155" cy="118" rx="54" ry="8.5" fill="#8B5A00"/>
+          <ellipse cx="155" cy="114" rx="46" ry="6.5" fill="#3D1800" opacity=".7"/>
+          <!-- Ring 2 -->
+          <ellipse cx="145" cy="100" rx="78" ry="15" fill="#7A4E00"/>
+          <ellipse cx="145" cy="94" rx="72" ry="12" fill="#BE7018"/>
+          <ellipse cx="145" cy="94" rx="44" ry="8" fill="#7A4E00"/>
+          <ellipse cx="145" cy="90" rx="36" ry="6" fill="#3D1800" opacity=".7"/>
+          <!-- Ring 1 (top) -->
+          <ellipse cx="152" cy="75" rx="66" ry="14" fill="#8B5A00"/>
+          <ellipse cx="152" cy="69" rx="60" ry="11" fill="#D4881A"/>
+          <ellipse cx="152" cy="69" rx="32" ry="7" fill="#8B5A00"/>
+          <ellipse cx="152" cy="65" rx="24" ry="5" fill="#3D1800" opacity=".7"/>
+          <!-- Salt flecks -->
+          <circle cx="120" cy="92" r="2" fill="white" opacity=".4"/>
+          <circle cx="180" cy="118" r="2" fill="white" opacity=".4"/>
+          <circle cx="200" cy="146" r="1.5" fill="white" opacity=".4"/>
+          <circle cx="100" cy="170" r="2" fill="white" opacity=".35"/>
+        </svg>
+      </div>
+      <div class="p-card-body">
+        <div class="p-rating"><span class="stars">★★★★★</span><span>4.9 (11k)</span></div>
+        <h3>Onion Rings</h3>
+        <p>Golden-fried onion rings with a light, crispy batter. BK's legendary side since 1974.</p>
+        <div class="p-card-footer"><span class="p-price">$3.49</span><button class="p-add">+</button></div>
+      </div>
+    </div>
+
+    <!-- CARD 7 — BK SHAKE -->
+    <div class="p-card" onclick="addToCart('BK Shake')">
+      <div class="p-card-img">
+        <svg viewBox="0 0 300 220" width="240" xmlns="http://www.w3.org/2000/svg">
+          <!-- Cup shadow -->
+          <ellipse cx="150" cy="200" rx="70" ry="10" fill="rgba(0,0,0,.3)"/>
+          <!-- Straw -->
+          <rect x="190" y="20" width="14" height="130" rx="6" fill="#D62300"/>
+          <rect x="192" y="20" width="5" height="130" rx="3" fill="rgba(255,255,255,.2)"/>
+          <!-- Whipped cream -->
+          <ellipse cx="148" cy="58" rx="60" ry="30" fill="white"/>
+          <path d="M108 55 Q120 35 135 50 Q148 30 160 50 Q175 32 188 52 Q195 40 200 55" fill="white" stroke="rgba(0,0,0,.06)" stroke-width="1"/>
+          <!-- Cherry -->
+          <circle cx="148" cy="32" r="11" fill="#CC1A1A"/>
+          <circle cx="152" cy="29" r="4" fill="rgba(255,255,255,.3)"/>
+          <path d="M148 21 Q155 12 163 18" stroke="#3A6B00" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+          <!-- Cup body -->
+          <path d="M92 82 L100 190 Q100 200 150 200 Q200 200 200 190 L208 82Z" fill="#D62300"/>
+          <!-- Cup stripes (BK branding) -->
+          <path d="M95 100 L205 100" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+          <path d="M93 120 L207 120" stroke="rgba(255,255,255,.15)" stroke-width="1"/>
+          <!-- Shake visible through top of cup -->
+          <path d="M93 82 L100 108 Q100 110 150 110 Q200 110 200 108 L207 82Z" fill="#F0D4E8"/>
+          <!-- BK Logo on cup -->
+          <circle cx="150" cy="148" r="22" fill="rgba(255,255,255,.12)"/>
+          <text x="150" y="154" text-anchor="middle" font-family="sans-serif" font-weight="bold" font-size="14" fill="rgba(255,255,255,.8)">BK</text>
+          <!-- Cup highlight -->
+          <path d="M98 90 Q103 100 101 140" stroke="rgba(255,255,255,.15)" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <!-- Lid -->
+          <ellipse cx="150" cy="82" rx="60" ry="12" fill="#B81A00"/>
+          <ellipse cx="150" cy="78" rx="56" ry="9" fill="#CC2000"/>
+          <!-- Straw hole -->
+          <ellipse cx="183" cy="78" rx="8" ry="4" fill="#A01800"/>
+        </svg>
+      </div>
+      <div class="p-card-body">
+        <div class="p-rating"><span class="stars">★★★★★</span><span>4.8 (7k)</span></div>
+        <h3>BK Shake</h3>
+        <p>Thick, creamy hand-spun milkshake — vanilla, chocolate, or strawberry. Your call.</p>
+        <div class="p-card-footer"><span class="p-price">$4.29</span><button class="p-add">+</button></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DEAL BANNER -->
+<div class="deal" id="deals">
+  <div class="deal-particles">
+    <div class="particle" style="left:10%;top:20%;--d:3s;--delay:0s;"></div>
+    <div class="particle" style="left:20%;top:70%;--d:4s;--delay:.5s;"></div>
+    <div class="particle" style="left:80%;top:30%;--d:3.5s;--delay:1s;"></div>
+    <div class="particle" style="left:65%;top:60%;--d:5s;--delay:.2s;"></div>
+    <div class="particle" style="left:45%;top:85%;--d:4s;--delay:.8s;"></div>
+  </div>
+  <div class="deal-text">
+    <p class="section-eyebrow">🔥 Limited Time Only</p>
+    <h2>2 Whoppers<br><em>for $7</em></h2>
+    <p>Double the flame-grilled goodness. Share with someone, or don't — we get it. Offer available on app and in-store only.</p>
+  </div>
+  <div class="deal-right">
+    <div class="deal-countdown">
+      <div class="countdown-unit"><strong id="cd-h">08</strong><span>Hrs</span></div>
+      <div class="countdown-unit"><strong id="cd-m">24</strong><span>Min</span></div>
+      <div class="countdown-unit"><strong id="cd-s">00</strong><span>Sec</span></div>
+    </div>
+    <a href="#" class="deal-cta">Claim This Deal →</a>
+  </div>
+</div>
+
+<!-- APP SECTION -->
+<section class="app-section" id="app">
+  <div class="app-phone">
+    <div class="app-screen">
+      <div class="app-screen-header">
+        <span class="app-screen-title">My Rewards</span>
+        <span class="crown-pts">👑 1,240 pts</span>
+      </div>
+      <div>
+        <div style="color:var(--muted);font-size:.8rem;margin-bottom:6px;">360 pts to your next reward</div>
+        <div class="app-progress"><div class="app-progress-fill"></div></div>
+      </div>
+      <div class="app-items">
+        <div class="app-item">
+          <span class="app-item-icon">🍔</span>
+          <div class="app-item-info"><strong>Whopper Meal</strong><span>Ordered today</span></div>
+          <span class="app-item-pts">+120 pts</span>
+        </div>
+        <div class="app-item">
+          <span class="app-item-icon">🎁</span>
+          <div class="app-item-info"><strong>Birthday Reward</strong><span>Free Whopper</span></div>
+          <span style="color:#5D9B3A;font-family:'Barlow Condensed';font-weight:700;font-size:.9rem;margin-left:auto;">CLAIM</span>
+        </div>
+        <div class="app-item">
+          <span class="app-item-icon">🌶️</span>
+          <div class="app-item-info"><strong>Spicy Deal</strong><span>Expires in 2 days</span></div>
+          <span class="app-item-pts">50% OFF</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="app-text">
+    <p class="section-eyebrow">BK App</p>
+    <h2 class="section-h">Earn Every<br>Single Bite</h2>
+    <p>Download the BK app and turn every order into Crown Points. The more you eat, the more you earn — free food, exclusive deals, and birthday surprises.</p>
+    <ul class="app-perks">
+      <li><span class="perk-icon">✦</span> <div><strong>10 Crown Points per $1 spent</strong><br><span style="color:var(--dimmed);font-size:.85rem;">Points never expire while your account is active</span></div></li>
+      <li><span class="perk-icon">✦</span> <div><strong>Mobile-only weekly deals</strong><br><span style="color:var(--dimmed);font-size:.85rem;">App members save an average of $12 per month</span></div></li>
+      <li><span class="perk-icon">✦</span> <div><strong>Order ahead, skip the line</strong><br><span style="color:var(--dimmed);font-size:.85rem;">Ready when you arrive, every time</span></div></li>
+    </ul>
+    <div class="store-row">
+      <a href="#" class="store-btn">🍎 App Store</a>
+      <a href="#" class="store-btn">🤖 Google Play</a>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews">
+  <div class="reviews-header">
+    <p class="section-eyebrow">Real Reviews</p>
+    <h2 class="section-h">The People<br>Have Spoken</h2>
+  </div>
+  <div class="reviews-grid">
+    <div class="r-card">
+      <div class="r-stars">★★★★★</div>
+      <p>"The Whopper hits different every single time. I've been coming to Burger King for 20 years and the flame-grilled taste is absolutely unmatched. Nothing else comes close."</p>
+      <div class="r-reviewer">
+        <div class="r-avatar">MR</div>
+        <div><strong>Marcus R.</strong><span>Loyal since 2003</span><div class="r-verified">✓ Verified Purchase</div></div>
+      </div>
+    </div>
+    <div class="r-card">
+      <div class="r-stars">★★★★★</div>
+      <p>"The app is genuinely great. Crown Points add up fast and I got a free Whopper within a week. The mobile ordering is seamless — food is always ready when I walk in."</p>
+      <div class="r-reviewer">
+        <div class="r-avatar">JL</div>
+        <div><strong>Jessica L.</strong><span>BK App member</span><div class="r-verified">✓ Verified Purchase</div></div>
+      </div>
+    </div>
+    <div class="r-card">
+      <div class="r-stars">★★★★★</div>
+      <p>"Tried the Spicy Ch'King on a dare and now I order it every week. The crunch on that chicken is unreal. The spicy mayo kicks in just enough. Honestly perfect sandwich."</p>
+      <div class="r-reviewer">
+        <div class="r-avatar">DT</div>
+        <div><strong>Devon T.</strong><span>Spicy fan convert</span><div class="r-verified">✓ Verified Purchase</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOCATIONS -->
+<section class="locations" id="locations">
+  <div class="locations-inner">
+    <div>
+      <p class="section-eyebrow">Find Us</p>
+      <h2 class="section-h" style="margin-bottom:32px;">Nearest<br>Locations</h2>
+      <div class="map-search" style="margin-bottom:28px;">
+        <input type="text" placeholder="Enter zip code or city..." id="locSearch"/>
+        <button onclick="document.getElementById('locSearch').value='Searching...'">🔍</button>
+      </div>
+      <div class="location-cards">
+        <div class="loc-card">
+          <div class="loc-info"><strong>BK Downtown</strong><span>123 Main St, 0.3 mi away</span></div>
+          <div class="loc-meta"><div class="loc-open">Open Now</div><div class="loc-time">Closes 1:00 AM</div></div>
+        </div>
+        <div class="loc-card">
+          <div class="loc-info"><strong>BK Westfield Mall</strong><span>450 Mall Blvd, 1.2 mi away</span></div>
+          <div class="loc-meta"><div class="loc-open">Open Now</div><div class="loc-time">Closes 10:00 PM</div></div>
+        </div>
+        <div class="loc-card">
+          <div class="loc-info"><strong>BK Airport Terminal B</strong><span>Airport Rd, 3.8 mi away</span></div>
+          <div class="loc-meta"><div class="loc-open">Open Now</div><div class="loc-time">Open 24 hrs</div></div>
+        </div>
+        <div class="loc-card">
+          <div class="loc-info"><strong>BK Northside Drive-Thru</strong><span>88 North Ave, 5.1 mi away</span></div>
+          <div class="loc-meta"><div class="loc-open">Open Now</div><div class="loc-time">Closes 2:00 AM</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="map-placeholder">
+      <div class="map-pin">📍</div>
+      <p>Interactive map loads here</p>
+      <p style="color:var(--dimmed);font-size:.8rem;">Powered by Google Maps API</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="logo">Burger <span>King</span></a>
+      <p>Flame-grilled since 1954. Real fire, real flavor — customized your way, every single time.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn">𝕏</a>
+        <a href="#" class="social-btn">f</a>
+        <a href="#" class="social-btn">▶</a>
+        <a href="#" class="social-btn">📸</a>
+      </div>
+    </div>
+    <div>
+      <h4>Menu</h4>
+      <ul>
+        <li><a href="#">Burgers</a></li>
+        <li><a href="#">Chicken</a></li>
+        <li><a href="#">Sides & More</a></li>
+        <li><a href="#">Beverages</a></li>
+        <li><a href="#">Kids Meals</a></li>
+        <li><a href="#">Value Menu</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About BK</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Franchise</a></li>
+        <li><a href="#">Sustainability</a></li>
+        <li><a href="#">Press Room</a></li>
+        <li><a href="#">Investors</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Help</h4>
+      <ul>
+        <li><a href="#">Find a Location</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">Nutrition Info</a></li>
+        <li><a href="#">Allergens</a></li>
+        <li><a href="#">Gift Cards</a></li>
+        <li><a href="bk-admin.html">Staff Login</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Burger King Corporation. All Rights Reserved.</p>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Accessibility</a>
+      <a href="#">Cookie Settings</a>
+    </div>
+  </div>
+</footer>
+
+<!-- CART BUTTON -->
+<button class="cart-btn" id="cartBtn" onclick="toggleCart()">
+  🛒
+  <span class="cart-count" id="cartCount">0</span>
+</button>
+
+<script>
+// Tab filter
+function setTab(el){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// Cart
+let cartItems=[], cartCount=0;
+function addToCart(name){
+  cartCount++;
+  cartItems.push(name);
+  document.getElementById('cartCount').textContent=cartCount;
+  const btn=event.currentTarget.querySelector('.p-add');
+  if(btn){btn.textContent='✓';btn.style.background='#5D9B3A';setTimeout(()=>{btn.textContent='+';btn.style.background='';},1200);}
+}
+function toggleCart(){
+  alert(`Cart (${cartCount} items):\n${cartItems.join('\n')||'Empty'}\n\nCheckout coming soon!`);
+}
+
+// Countdown
+function startCountdown(){
+  let h=8,m=24,s=0;
+  setInterval(()=>{
+    s--;if(s<0){s=59;m--;}if(m<0){m=59;h--;}if(h<0){h=23;}
+    document.getElementById('cd-h').textContent=String(h).padStart(2,'0');
+    document.getElementById('cd-m').textContent=String(m).padStart(2,'0');
+    document.getElementById('cd-s').textContent=String(s).padStart(2,'0');
+  },1000);
+}
+startCountdown();
+
+// Scroll nav shrink
+window.addEventListener('scroll',()=>{
+  const nav=document.getElementById('mainNav');
+  nav.style.padding=scrollY>60?'10px 56px':'16px 56px';
+});
+
+// Reveal on scroll
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.style.opacity='1';e.target.style.transform='translateY(0)';}});
+},{threshold:0.1});
+document.querySelectorAll('.p-card,.r-card,.loc-card').forEach(el=>{
+  el.style.opacity='0';el.style.transform='translateY(30px)';el.style.transition='opacity .5s ease, transform .5s ease';
+  observer.observe(el);
+});
+</script>
+</body>
+</html>
